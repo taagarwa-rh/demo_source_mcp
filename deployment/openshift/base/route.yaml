@@ -1,0 +1,15 @@
+---
+kind: Route
+apiVersion: route.openshift.io/v1
+metadata:
+  name: "demo-source-mcp-route" 
+spec:
+  port:
+    targetPort: 8000
+  to:
+    kind: Service
+    name: "demo-source-mcp-service"
+    weight: 100
+  tls:
+    termination: edge
+  wildcardPolicy: None

@@ -1,0 +1,35 @@
+---
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: "demo-source-mcp-deployment"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: "demo-source-mcp"
+  template:
+    metadata:
+      labels:
+        app: "demo-source-mcp"
+    spec:
+      containers:
+        - name: "demo-source-mcp"
+          image: "demo_source_mcp:latest"
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+              protocol: TCP
+          envFrom:
+            - secretRef: 
+                name: demo-source-mcp-secret
+          resources:
+            limits:
+              cpu: '1'
+              memory: 200M
+            requests:
+              cpu: 500m
+              memory: 100M
+      restartPolicy: Always
+  strategy:
+    type: RollingUpdate

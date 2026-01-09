@@ -1,0 +1,15 @@
+kind: Kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+
+namespace: demo-source-mcp # TODO: Add your namespace
+
+resources:
+  - ./../../base
+
+patches:
+  - path: ./add-secret-values.patch.yaml
+
+labels:
+  - pairs:
+      project: demo-source-mcp
+    includeTemplates: true

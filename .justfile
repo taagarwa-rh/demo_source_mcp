@@ -51,17 +51,17 @@ test-mcp-local:
 
 # Applys kubernetes manifests via Kustomize
 [group("Deploy")]
-oc-deploy env: && (inner-oc-deploy "{{ env }}")
+oc-deploy: && (inner-oc-deploy)
     @ echo "Who: {{ MAGENTA }} $(oc whoami) {{ NORMAL }}"
     @ echo "Where: {{ MAGENTA }} $(oc project) {{ NORMAL }}"
 
 # Shows diff between kubernetes manifests and whats deployed
 [group("Deploy")]
-oc-check-diff env:
-    KUBECTL_EXTERNAL_DIFF="diff --color -u" oc diff -k oc-templates/overlays/{{ env }}
+oc-check-diff:
+    KUBECTL_EXTERNAL_DIFF="diff --color -u" oc diff -k deployment/openshift/overlays/deploy
 
 [private]
-[confirm("Are you sure you want to deploy?")]
-inner-oc-deploy env:
+[confirm("Are you sure you want to deploy? (Y/N)")]
+inner-oc-deploy:
     @ echo "{{ RED }} ----- DEPLOYING ----- {{ NORMAL }}"
-    oc apply -k oc-templates/overlays/{{ env }}
+    oc apply -k deployment/openshift/overlays/deploy
