@@ -64,3 +64,4 @@ claude mcp add --transport http demo_source_mcp http://localhost:8000/mcp
 
 - [ ] Improve search capabilities
 - [ ] Parse page images for content using Docling
+- [ ] Handle larger pages/documents with pagination (rather than returning the whole content at once)

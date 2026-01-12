@@ -1,5 +1,9 @@
+import io
 from urllib.parse import urljoin
 
+from docling.datamodel.base_models import DocumentStream
+from docling.document_converter import DocumentConverter
+from fastmcp.exceptions import ToolError
 from markdownify import markdownify
 
 from demo_source_mcp.base import ContentType, Page
@@ -40,6 +44,21 @@ def convert_to_page(object_data: dict, igloo: Igloo):
     return page
 
 
-def convert_to_markdown(page: Page) -> str:
+def convert_to_markdown(page: Page, max_num_bytes_convert: int = 500_000) -> str:
     """Change page content from HTML to markdown."""
-    return markdownify(page.content)
+    # Raise an error on anything over the max_num_bytes_convert
+    if len(page.content) > max_num_bytes_convert:
+        raise ToolError("Page is too large to convert to markdown")
+
+    # Use markdownify to convert HTML to markdown
+    if page.extension == ".html":
+        return markdownify(page.content)
+
+    # Use docling to convert other formats to markdown
+    if page.extension in [".pdf", ".docx", ".png", ".jpg", ".jpeg"]:
+        stream = io.BytesIO(page.content)
+        doc_stream = DocumentStream(name=page.title, stream=stream)
+        converter = DocumentConverter()
+        doc = converter.convert(doc_stream)
+        return doc.document.export_to_markdown()
+    raise ToolError(f"Unexpected file extension {page.extension} for page {page.page_id}")

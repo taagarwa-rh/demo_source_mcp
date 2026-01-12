@@ -83,7 +83,7 @@ def get_content(id: str = None, href: str = None) -> str:
     else:
         raise ValueError("Either 'id' or 'href' must be provided.")
     page = convert_to_page(object_data=object_data, igloo=igloo)
-    page = convert_to_markdown(page)
+    page = convert_to_markdown(page, max_num_bytes_convert=500_000)
     return page
 
 
