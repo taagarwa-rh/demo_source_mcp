@@ -26,15 +26,18 @@ class igloo:
     communitykey = None
     version = None
 
-    def __init__(self, info, session=None, communitykey=None):
-        self.endpoint = info["API_ENDPOINT"]
+    def __init__(self, endpoint: str = None, info=None, session=None, communitykey=None):
+        self.endpoint = endpoint
         self.igloo = self.requests.session()
         if communitykey is not None:
             self.communitykey = communitykey
-        if session == None:
+
+        if session is not None:
+            self.adopt(session)
+        elif info is not None:
             self.connect(info)
         else:
-            self.adopt(session)
+            raise ValueError("No info or session provided")
 
     def __repr__(self):
         return "<{} @ {}>".format(self.ticket, self.endpoint)
@@ -58,6 +61,7 @@ class igloo:
         cookie = self.requests.cookies.create_cookie("iglooauth", session)
         self.igloo.cookies.set_cookie(cookie)
         self.ticket = cookie
+        self.version = 1
 
     def set_communitykey(self, communitykey):
         self.communitykey = communitykey
@@ -438,6 +442,8 @@ class igloo:
             "searchAll": searchAll,
         }
         result = self.igloo.get(url, headers=headers, params=params)
+        print(result.content)
+        result.raise_for_status()
         return result.json()
 
     def get_all_search_contentdetailed(

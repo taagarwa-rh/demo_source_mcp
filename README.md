@@ -54,10 +54,23 @@ This is a demo MCP server for fetching information from "The Source", Red Hat's 
 
 ## Connect to Clients via HTTP
 
+The MCP server is secured using token authentication.
+Your token is "username:password" as a base64 encoded string.
+You must provide this token in the `Authorization` header of your HTTP requests to the MCP server.
+
+You can construct this authorization token using the below script in your terminal.
+
+```sh
+# Construct the authorization header using your Igloo credentials
+AUTH_USER='username@redhat.com'
+AUTH_PASS='password'
+AUTH_TOKEN=$(echo -n "$AUTH_USER:$AUTH_PASS" | base64)
+```
+
 **Claude Code:**
 
 ```sh
-claude mcp add --transport http demo_source_mcp http://localhost:8000/mcp
+claude mcp add --transport http demo_source_mcp http://localhost:8000/mcp -H "Authorization: Bearer $AUTH_TOKEN"
 ```
 
 ## Roadmap

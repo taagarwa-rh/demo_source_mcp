@@ -46,6 +46,13 @@ ignore = [
 ]
 per-file-ignores = { "tests/*" = ["D"] }
 
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "live"
+]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

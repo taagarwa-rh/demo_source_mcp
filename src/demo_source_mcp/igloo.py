@@ -11,26 +11,33 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 
+def get_info(username: str, password: str):
+    api_key: str = os.environ.get("IGLOO_API_KEY", None)
+    access_key: str = os.environ.get("IGLOO_ACCESS_KEY", None)
+
+    info = {
+        "ACCESS_KEY": access_key,
+        "API_KEY": api_key,
+        "API_USER": username,
+        "API_PASSWORD": password,
+    }
+    return info
+
+
 class Igloo:
     """Class for connecting to igloo."""
 
-    def __init__(self):
-        """Initialize."""
-        self.endpoint: str = os.environ.get("IGLOO_ENDPOINT", None)
-        self.api_user: str = os.environ.get("IGLOO_USER", None)
-        self.api_pass: str = os.environ.get("IGLOO_PASS", None)
-        self.api_key: str = os.environ.get("IGLOO_API_KEY", None)
-        self.access_key: str = os.environ.get("IGLOO_ACCESS_KEY", None)
+    def __init__(self, session_token: str = None, username: str = None, password: str = None):
+        """Initialize Igloo session. Must provide username and one of session_token or password."""
         self.community_key: str = os.environ.get("IGLOO_COMMUNITY_KEY", None)
 
-        info = {
-            "ACCESS_KEY": self.access_key,
-            "API_KEY": self.api_key,
-            "API_USER": self.api_user,
-            "API_PASSWORD": self.api_pass,
-            "API_ENDPOINT": self.endpoint,
-        }
-        self.session = pyigloo.igloo(info=info, communitykey=self.community_key)
+        endpoint: str = os.environ.get("IGLOO_ENDPOINT", None)
+        if session_token is None:
+            info = get_info(username=username, password=password)
+            self.session = pyigloo.igloo(endpoint=endpoint, info=info, communitykey=self.community_key)
+        else:
+            endpoint: str = os.environ.get("IGLOO_ENDPOINT", None)
+            self.session = pyigloo.igloo(endpoint=endpoint, session=session_token, communitykey=self.community_key)
 
     def get_object(self, object_id: str) -> dict:
         """Get a single object."""
