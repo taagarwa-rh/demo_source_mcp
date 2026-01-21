@@ -21,7 +21,7 @@ This is a demo MCP server for fetching information from "The Source", Red Hat's 
 
 - Have an Igloo API key. If you do not already have one, you can get one by following [these instructions](./docs/Igloo.md).
 
-### Instructions
+### Setup
 
 1. Clone the repo
 
@@ -36,25 +36,50 @@ This is a demo MCP server for fetching information from "The Source", Red Hat's 
     cp .env.example .env
     ```
 
-1. Start the MCP server
+## Start the Server
 
-    **Local (requires [uv](https://docs.astral.sh/uv/getting-started/installation/)):**
+### Option 1: STDIO mode
 
-    ```sh
-    uv sync
-    uv run src/demo_source_mcp/app.py 
-    ```
+Install dependencies with [uv](https://docs.astral.sh/uv/getting-started/installation/)
 
-    **Docker/Podman:**
+```sh
+uv sync
+```
 
-    ```sh
-    podman build -t demo_source_mcp:latest -f Containerfile .
-    podman run --rm --name demo_source_mcp -p 8000:8000 demo_source_mcp:latest
-    ```
+Connect the server at `src/demo_source_mcp/stdio.py` using stdio transport in your [preferred client](#connect-to-clients). You can also generate a `.mcp.json` file using
 
-## Connect to Clients via HTTP
+```sh
+uv run fastmcp install mcp-json src/demo_source_mcp/stdio.py > .mcp.json
+```
 
-**Claude Code:**
+### Option 2: HTTPS mode
+
+**Local (requires [uv](https://docs.astral.sh/uv/getting-started/installation/)):**
+
+```sh
+uv sync
+uv run src/demo_source_mcp/app.py 
+```
+
+**Docker/Podman:**
+
+```sh
+podman build -t demo_source_mcp:latest -f Containerfile .
+podman run --rm --name demo_source_mcp -p 8000:8000 demo_source_mcp:latest
+```
+
+
+## Connect to Clients
+
+### Claude Code
+
+**STDIO:**
+
+```sh
+uv run fastmcp install claude-code src/demo_source_mcp/stdio.py 
+```
+
+**HTTP:**
 
 ```sh
 claude mcp add --transport http demo_source_mcp http://localhost:8000/mcp
